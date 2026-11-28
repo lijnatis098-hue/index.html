@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHO Gaza Response Logistics Control Tower — Illustrative Interview Prototype</title>
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-sidebar: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand-navy: #0f2942;
+      --brand-blue: #1d4ed8;
+      --brand-sky: #0284c7;
+      --brand-teal: #0d7a75;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .disclaimer-bar {
+      background: var(--brand-navy);
+      color: #f8fafc;
+      padding: 6px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      border-bottom: 2px solid #d97706;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+    .app-shell { display: flex; min-height: calc(100vh - 30px); width: 100%; overflow-x: hidden; }
+    .sidebar {
+      width: 256px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: sticky;
+      top: 30px;
+      height: calc(100vh - 30px);
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .sidebar-brand {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border-light);
+      background: #ffffff;
+    }
+    .brand-title { font-weight: 800; font-size: 14px; color: var(--brand-navy); }
+    .brand-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .nav-scroll { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 8px 8px 3px;
+      letter-spacing: 0.4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-item:hover { background: #e2e8f066; color: var(--text-primary); }
+    .nav-item.active { background: #e0f2fe; color: #0369a1; }
+    .badge-count {
+      background: #e2e8f0;
+      color: var(--text-primary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .badge-count.alert { background: var(--err-bg); color: var(--err); }
+    .sidebar-footer {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border-light);
+      background: #ffffff;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 30px;
+      z-index: 20;
+    }
+    .page-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+    .org-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .org-meta strong { color: var(--text-primary); }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-primary);
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn-primary { background: var(--brand-sky); border-color: var(--brand-sky); color: #ffffff; }
+    .btn-teal { background: var(--brand-teal); border-color: var(--brand-teal); color: #ffffff; }
+    .btn-dark { background: var(--text-primary); border-color: var(--text-primary); color: #ffffff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .content-wrap { padding: 18px 22px 48px; max-width: 1480px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .section-block { display: flex; flex-direction: column; gap: 10px; }
+    .section-header { display: flex; align-items: baseline; gap: 8px; border-bottom: 1px solid var(--border-light); padding-bottom: 5px; }
+    .section-title { font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+    .section-sub { font-size: 12px; color: var(--text-muted); }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .kpi-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .grid-2-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+    }
+    .metric-card:hover { border-color: #94a3b8; }
+    .metric-val { font-size: 21px; font-weight: 800; line-height: 1.15; margin-bottom: 3px; color: var(--text-primary); }
+    .metric-val.red { color: #dc2626; }
+    .metric-val.amber { color: #d97706; }
+    .metric-val.blue { color: #0284c7; }
+    .metric-val.green { color: #15803d; }
+    .metric-val.teal { color: #0d7a75; }
+    .metric-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    .metric-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
+    .seq-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .seq-box {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 9px;
+      background: var(--bg-subtle);
+    }
+    .seq-box strong { display: block; font-size: 12px; color: var(--brand-navy); margin-bottom: 2px; }
+    .seq-box span { font-size: 11px; color: var(--text-secondary); display: block; }
+    .heatmap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .hm-cell { border-radius: 8px; padding: 10px; border: 1px solid var(--border-light); cursor: pointer; }
+    .hm-ok { background: var(--ok-bg); border-color: #86efac; color: #14532d; }
+    .hm-warn { background: var(--warn-bg); border-color: #fcd34d; color: #78350f; }
+    .hm-crit { background: var(--err-bg); border-color: #fca5a5; color: #7f1d1d; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 11px;
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; color: var(--text-primary); vertical-align: top; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn); }
+    .pill-err { background: var(--err-bg); color: var(--err); }
+    .pill-info { background: #e0f2fe; color: #0369a1; }
+    .pill-purple { background: var(--purple-bg); color: var(--purple); }
+    .bar-row { margin-bottom: 8px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+    .bar-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--brand-sky); border-radius: 999px; }
+    .bar-fill.teal { background: var(--brand-teal); }
+    .bar-fill.amber { background: #d97706; }
+    .hidden { display: none !important; }
+    .mobile-toggle { display: none; }
+    .toast-wrap { position: fixed; bottom: 16px; right: 16px; z-index: 70; display: flex; flex-direction: column; gap: 6px; }
+    .toast { background: var(--brand-navy); color: #fff; padding: 9px 13px; border-radius: 8px; font-size: 11.5px; border-left: 4px solid var(--brand-teal); }
+    @media (max-width: 1100px) {
+      .kpi-grid-5, .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seq-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2-col, .heatmap-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .mobile-toggle { display: inline-block; }
+      .sidebar { position: fixed; left: 0; top: 30px; transform: translateX(-100%); transition: transform 0.2s; }
+      .sidebar.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="disclaimer-bar">
+    ILLUSTRATIVE INTERVIEW PROTOTYPE — FICTIONAL DATA — NOT A WHO SYSTEM
+  </div>
+  <div id="toast-container" class="toast-wrap"></div>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <div class="brand-title">WHO Gaza Response Logistics Control Tower</div>
+          <div class="brand-sub">ASSESS → OPTIMIZE → CONTROL → ANALYZE (+ IMPROVE)</div>
+        </div>
+
+        <div style="padding:10px 12px; border-bottom:1px solid var(--border-light); background:#ffffff;">
+          <label for="role-switcher" style="display:block; font-size:10.5px; font-weight:700; color:var(--brand-navy); margin-bottom:4px;">
+            Demo Login / Role View (Illustrative)
+          </label>
+          <select id="role-switcher" onchange="switchRoleView(this.value)" style="width:100%; padding:6px 8px; border:1px solid var(--border-med); border-radius:6px; font-size:12px; font-weight:600; background:var(--bg-app);">
+            <option value="Executive">Executive View (Summary &amp; Reports)</option>
+            <option value="Operator">Operator View (Milestones, Cold Chain &amp; POD)</option>
+            <option value="Administrator">Administrator View (Config &amp; Audit)</option>
+          </select>
+          <div id="role-summary-text" style="font-size:10.5px; color:var(--text-muted); margin-top:5px;">
+            Executive view: read-only consolidated KPIs, heat map, pipeline, cold-chain and reports.
+          </div>
+        </div>
+
+        <div class="nav-scroll">
+          <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+            <span>Control Tower Dashboard</span>
+            <span class="pill pill-info">All</span>
+          </button>
+
+          <div class="nav-label">Four Mandatory Pillars</div>
+          <button class="nav-item" data-tab="assess" onclick="switchTab('assess')">
+            <span>1. ASSESS</span>
+            <span class="badge-count">Heat Map</span>
+          </button>
+          <button class="nav-item" data-tab="optimize" onclick="switchTab('optimize')">
+            <span>2. OPTIMIZE</span>
+            <span class="badge-count">Priority</span>
+          </button>
+          <button class="nav-item" data-tab="control" onclick="switchTab('control')">
+            <span>3. CONTROL</span>
+            <span class="badge-count alert" id="nav-exc-badge">3</span>
+          </button>
+          <button class="nav-item" data-tab="analyze" onclick="switchTab('analyze')">
+            <span>4. ANALYZE &amp; IMPROVE</span>
+            <span class="badge-count">KPIs</span>
+          </button>
+
+          <div class="nav-label">Role Workspaces</div>
+          <button class="nav-item" data-tab="operator" onclick="switchTab('operator')">
+            <span>Operator Workbench</span>
+          </button>
+          <button class="nav-item" data-tab="admin" onclick="switchTab('admin')">
+            <span>Administrator Settings</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <strong>Fictional Demonstration Data Only</strong><br/>
+        Separate from existing SupplyChain IQ tracker; no live WHO data or live crossing claims.
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button class="btn mobile-toggle" onclick="toggleSidebar()">Menu</button>
+          <div>
+            <div class="page-title" id="topbar-title">WHO Gaza Response Logistics Control Tower</div>
+            <div class="org-meta">
+              Active View: <strong id="topbar-role">Executive</strong> &nbsp;•&nbsp;
+              Context Ref: <strong>Dated Nov 2026 Snapshots</strong> &nbsp;•&nbsp;
+              <span class="pill pill-warn">Fictional Demo Data</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" onclick="simulateExcursion()">Simulate Temp Excursion</button>
+          <button class="btn btn-sm btn-teal" onclick="exportSummaryReport()">Export Report Summary</button>
+          <button class="btn btn-sm btn-dark" onclick="resetDemoData()">Reset Demo</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- EXECUTIVE KPI CARDS (10 REQUIRED CARDS) -->
+        <section class="section-block">
+          <div class="section-header">
+            <h2 class="section-title">Executive Summary</h2>
+            <span class="section-sub">fictional prototype figures for interview demonstration</span>
+          </div>
+          <div class="kpi-grid-5" id="kpi-cards-grid"></div>
+        </section>
+
+        <!-- SIX-STEP CARGO HANDOFF SEQUENCE -->
+        <section class="section-block">
+          <div class="card">
+            <div class="card-title">
+              <span>Operational Cargo Handoff Sequence: CLEAR → RECEIVE → VERIFY → STORE → ALLOCATE → DELIVER</span>
+              <span class="pill pill-purple">Excursion = QA Hold (No Auto-Release)</span>
+            </div>
+            <p style="font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">
+              UN2720 registration/monitoring and separate customs/authority clearance enable cargo entry; receiving, quantity/temperature verification, quarantine on excursions, FEFO on usable stock, and facility POD govern downstream quality and delivery.
+            </p>
+            <div class="seq-strip">
+              <div class="seq-box"><strong>1. CLEAR</strong><span>UN2720 &amp; separate customs/authority status</span></div>
+              <div class="seq-box"><strong>2. RECEIVE</strong><span>Physical entry, offload &amp; collection</span></div>
+              <div class="seq-box"><strong>3. VERIFY</strong><span>Qty, documents &amp; product/temp check</span></div>
+              <div class="seq-box"><strong>4. STORE</strong><span>Qualified storage; hold if excursion</span></div>
+              <div class="seq-box"><strong>5. ALLOCATE</strong><span>FEFO on eligible usable stock only</span></div>
+              <div class="seq-box"><strong>6. DELIVER</strong><span>Last-mile transport &amp; facility POD</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: DASHBOARD OVERVIEW -->
+        <section id="tab-dashboard" class="tab-panel section-block">
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-title">
+                <span>Operational Heat Map (Fictional Demo)</span>
+                <span class="section-sub">Click a cell to inspect</span>
+              </div>
+              <div class="heatmap-grid" id="heatmap-cards"></div>
+              <div id="heatmap-note" style="margin-top:8px; font-size:11.5px; color:var(--text-secondary);">Select any heat map cell above to inspect underlying fictional data.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Facility Order-Fill Performance (Fictional Demo)</span>
+                <span class="section-sub">Supplied Qty ÷ Requested Qty</span>
+              </div>
+              <div id="order-fill-list"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>13-Stage Pipeline &amp; Separate UN2720 / Authority / Cold-Chain Status</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <select id="filter-priority" onchange="renderPipelineTable()" style="padding:4px 8px; border:1px solid var(--border-med); border-radius:6px; font-size:11.5px;">
+                  <option value="ALL">All Priority Tiers (Illustrative)</option>
+                  <option value="P1-Trauma/Emergency">P1: Trauma &amp; Emergency</option>
+                  <option value="P2-Vaccines/ColdChain">P2: Vaccines &amp; Cold Chain</option>
+                  <option value="P3-Chronic/NCD">P3: Chronic &amp; NCD</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Consignment &amp; Commodity (Fictional)</th>
+                    <th>Facility</th>
+                    <th>Stage (M01–M13)</th>
+                    <th>UN2720 Status</th>
+                    <th>Customs / Authority</th>
+                    <th>Entry &amp; Handoff</th>
+                    <th>Cold Chain &amp; FEFO</th>
+                    <th>Order Fill</th>
+                  </tr>
+                </thead>
+                <tbody id="pipeline-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-title">
+                <span>Cold-Chain &amp; FEFO Stock Control (Fictional)</span>
+                <span class="pill pill-info">FEFO ≠ Temp Compliance</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Batch &amp; Commodity</th>
+                      <th>Temp / Status</th>
+                      <th>Usable vs. QA Hold</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="coldchain-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>Exception Queue &amp; IMPROVE Loop</span>
+                <span class="section-sub">Detect → Prioritize → Assign → Act → Verify → Learn</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Exception</th>
+                      <th>Severity</th>
+                      <th>Owner &amp; Due</th>
+                      <th>Loop Stage</th>
+                      <th>Update</th>
+                    </tr>
+                  </thead>
+                  <tbody id="exceptions-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PILLAR 1 ASSESS -->
+        <section id="tab-assess" class="tab-panel section-block hidden">
+          <div class="card">
+            <div class="card-title"><span>Pillar 1 — ASSESS: Needs, Stock Cover, ROP &amp; Bottlenecks (Fictional Demo)</span></div>
+            <p style="font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">ROP = (Avg Daily Consumption × Lead Time Days) + Safety Stock. Quarantined stock is excluded from usable stock.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Facility &amp; Commodity</th>
+                    <th>Avg Daily Use</th>
+                    <th>Lead Time</th>
+                    <th>Safety Stock</th>
+                    <th>ROP</th>
+                    <th>Usable Stock</th>
+                    <th>Days of Cover</th>
+                  </tr>
+                </thead>
+                <tbody id="assess-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PILLAR 2 OPTIMIZE -->
+        <section id="tab-optimize" class="tab-panel section-block hidden">
+          <div class="card">
+            <div class="card-title"><span>Pillar 2 — OPTIMIZE: Clinical Prioritization, Pre-Clearance &amp; Enablers (Fictional Demo)</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Consignment</th>
+                    <th>Priority (Illustrative)</th>
+                    <th>UN2720 &amp; Authority</th>
+                    <th>Corridor / Entry</th>
+                    <th>Fleet &amp; Fuel Autonomy</th>
+                  </tr>
+                </thead>
+                <tbody id="optimize-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PILLAR 3 CONTROL -->
+        <section id="tab-control" class="tab-panel section-block hidden">
+          <div class="card">
+            <div class="card-title"><span>Pillar 3 — CONTROL: M01–M13 Milestones &amp; Corridor Execution (Fictional Demo)</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Consignment</th>
+                    <th>Current Milestone</th>
+                    <th>Handoff Step</th>
+                    <th>Operational Note</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="control-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: PILLAR 4 ANALYZE & IMPROVE -->
+        <section id="tab-analyze" class="tab-panel section-block hidden">
+          <div class="card">
+            <div class="card-title"><span>Pillar 4 — ANALYZE &amp; IMPROVE: Six-Dimension KPI Scorecard (Fictional Sample)</span></div>
+            <p style="font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">Actual operational performance requires verified data; no WHO targets are invented.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>KPI</th>
+                    <th>Formula</th>
+                    <th>Sample Value</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="kpi-table-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: OPERATOR WORKBENCH -->
+        <section id="tab-operator" class="tab-panel section-block hidden">
+          <div class="card">
+            <div class="card-title"><span>Operator Workbench — Add Fictional Consignment / Facility Order</span></div>
+            <form onsubmit="createFictionalOrder(event)" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:6px;">
+              <div>
+                <label style="font-size:11px; font-weight:700;">Commodity (Fictional)</label>
+                <input id="in-comm" required value="Meningitis Response Cold-Chain Kit" style="width:100%; padding:6px; border:1px solid var(--border-med); border-radius:6px;" />
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700;">Facility (Fictional)</label>
+                <select id="in-fac" style="width:100%; padding:6px; border:1px solid var(--border-med); border-radius:6px;">
+                  <option>North Gaza Health Hub (Fictional)</option>
+                  <option>South Surgical Referral Site (Fictional)</option>
+                  <option>Central Clinic Network (Fictional)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700;">Handoff Step</label>
+                <select id="in-step" style="width:100%; padding:6px; border:1px solid var(--border-med); border-radius:6px;">
+                  <option value="CLEAR">CLEAR</option>
+                  <option value="RECEIVE">RECEIVE</option>
+                  <option value="VERIFY">VERIFY</option>
+                  <option value="STORE">STORE</option>
+                  <option value="ALLOCATE">ALLOCATE</option>
+                  <option value="DELIVER">DELIVER</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700;">Requested Qty</label>
+                <input id="in-req" type="number" min="1" value="600" style="width:100%; padding:6px; border:1px solid var(--border-med); border-radius:6px;" />
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:700;">Supplied Qty</label>
+                <input id="in-sup" type="number" min="0" value="480" style="width:100%; padding:6px; border:1px solid var(--border-med); border-radius:6px;" />
+              </div>
+              <div style="display:flex; align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Save Fictional Record</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 7: ADMINISTRATOR SETTINGS -->
+        <section id="tab-admin" class="tab-panel section-block hidden">
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-title"><span>Administrator — Alert Thresholds (Fictional Demo)</span></div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <label style="font-size:12px;">Low Days-of-Cover Threshold:
+                  <input id="thr-cover" type="number" value="3" min="1" max="30" onchange="renderAll()" style="margin-left:8px; width:65px; padding:4px; border:1px solid var(--border-med); border-radius:5px;" />
+                </label>
+                <label style="font-size:12px;">Order-Fill Warning Threshold (%):
+                  <input id="thr-fill" type="number" value="85" min="1" max="100" onchange="renderAll()" style="margin-left:8px; width:65px; padding:4px; border:1px solid var(--border-med); border-radius:5px;" />
+                </label>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>Audit Log (Fictional Session)</span></div>
+              <div id="audit-log-box" style="max-height:190px; overflow-y:auto; font-size:11.5px; display:flex; flex-direction:column; gap:5px;"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const M_STAGES = [
+      "M01 Facility need validated", "M02 Demand & ROP reviewed", "M03 Procurement authorized",
+      "M04 Cargo ready & QA docs", "M05 UN2720 registration", "M06 Customs & authority clearance",
+      "M07 Hub dispatch ready", "M08 Crossing manifest/slot", "M09 Entry, offload & collection",
+      "M10 Gaza receiving/staging", "M11 Internal transport", "M12 Facility receipt & POD",
+      "M13 Exception closure & learning"
+    ];
+
+    function makeInitialState() {
+      return {
+        role: "Executive",
+        tab: "dashboard",
+        records: [
+          {
+            id: "GZA-DEMO-01",
+            commodity: "Meningitis & Routine Vaccine Kit (Fictional)",
+            facility: "North Gaza Health Hub (Fictional)",
+            priority: "P2-Vaccines/ColdChain",
+            stageIdx: 9,
+            handoff: "VERIFY",
+            un2720: "Verified (Fictional)",
+            customs: "Cleared (Fictional)",
+            entry: "Offloaded & Collected (Fictional)",
+            cold: "Excursion Flagged -> QA Hold",
+            fefo: "Batch VAC-104 (Exp 2027-04)",
+            req: 1000,
+            sup: 750,
+            daily: 60,
+            lead: 14,
+            safety: 300,
+            usable: 0,
+            quarantined: 750,
+            fleet: "80% (Fictional)",
+            fuel: "4.5d (Fictional)"
+          },
+          {
+            id: "GZA-DEMO-02",
+            commodity: "Trauma Surgical & IV Fluids (Fictional)",
+            facility: "South Surgical Referral Site (Fictional)",
+            priority: "P1-Trauma/Emergency",
+            stageIdx: 7,
+            handoff: "CLEAR",
+            un2720: "Registered (Fictional)",
+            customs: "Authority Query Pending",
+            entry: "Slot Not Confirmed",
+            cold: "Ambient / Non-Cold",
+            fefo: "Batch TRM-209 (Exp 2028-01)",
+            req: 1200,
+            sup: 840,
+            daily: 95,
+            lead: 12,
+            safety: 400,
+            usable: 210,
+            quarantined: 0,
+            fleet: "75% (Fictional)",
+            fuel: "2.0d (Fictional)"
+          },
+          {
+            id: "GZA-DEMO-03",
+            commodity: "Dialysis & NCD Essential Meds (Fictional)",
+            facility: "Central Clinic Network (Fictional)",
+            priority: "P3-Chronic/NCD",
+            stageIdx: 11,
+            handoff: "DELIVER",
+            un2720: "Verified (Fictional)",
+            customs: "Cleared (Fictional)",
+            entry: "Collected & Delivered (POD)",
+            cold: "2–8°C Logged OK",
+            fefo: "Batch NCD-311 (Exp 2027-02)",
+            req: 800,
+            sup: 760,
+            daily: 40,
+            lead: 10,
+            safety: 160,
+            usable: 520,
+            quarantined: 0,
+            fleet: "90% (Fictional)",
+            fuel: "6.0d (Fictional)"
+          }
+        ],
+        exceptions: [
+          { id: "EX-01", desc: "Missing packing/end-use spec on GZA-DEMO-02", sev: "High", owner: "Clearance Lead (Fictional)", due: "29 Nov 2026", step: "ACT", done: false },
+          { id: "EX-02", desc: "Crossing manifest/slot unconfirmed on GZA-DEMO-02", sev: "Critical", owner: "Corridor Lead (Fictional)", due: "29 Nov 2026", step: "ASSIGN", done: false },
+          { id: "EX-03", desc: "Temp excursion & generator fuel risk on VAC-104", sev: "Critical", owner: "Cold Chain / QA (Fictional)", due: "28 Nov 2026", step: "VERIFY", done: false }
+        ],
+        audit: [
+          "28 Nov 2026 — Initialized fictional demonstration state (not live WHO data).",
+          "28 Nov 2026 — Quarantined fictional batch VAC-104 pending QA assessment."
+        ]
+      };
+    }
+
+    let appState = makeInitialState();
+
+    function toast(msg) {
+      const wrap = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function addAudit(msg) {
+      appState.audit.unshift("28 Nov 2026 — " + msg);
+    }
+
+    function switchRoleView(role) {
+      appState.role = role;
+      document.getElementById("topbar-role").textContent = role;
+      const descMap = {
+        Executive: "Executive view: read-only consolidated KPIs, heat map, pipeline, cold-chain and reports.",
+        Operator: "Operator view: update milestones, cold-chain/FEFO, POD and exceptions (fictional demo).",
+        Administrator: "Administrator view: configure thresholds and review session audit log."
+      };
+      document.getElementById("role-summary-text").textContent = descMap[role];
+      addAudit(`Switched demo view to ${role}.`);
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      appState.tab = tab;
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById("tab-" + tab).classList.remove("hidden");
+      if (window.innerWidth <= 768) document.getElementById("sidebar").classList.remove("open");
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function simulateExcursion() {
+      const r = appState.records[0];
+      r.cold = "Excursion (>8°C) -> QA Hold";
+      r.quarantined += r.usable;
+      r.usable = 0;
+      appState.exceptions.unshift({
+        id: "EX-" + (appState.exceptions.length + 1),
+        desc: `Excursion detected on ${r.id} (${r.fefo}) — held for QA review`,
+        sev: "Critical",
+        owner: "Cold Chain / QA (Fictional)",
+        due: "28 Nov 2026",
+        step: "DETECT",
+        done: false
+      });
+      addAudit(`Simulated temperature excursion on ${r.id}; moved stock to QA Hold (no auto-release).`);
+      toast("Excursion simulated: affected batch moved to QA Hold.");
+      renderAll();
+    }
+
+    function approveQARelease(idx) {
+      if (appState.role === "Executive") {
+        toast("Executive view is read-only; switch to Operator view to record QA disposition.");
+        return;
+      }
+      const r = appState.records[idx];
+      r.usable += r.quarantined;
+      r.quarantined = 0;
+      r.cold = "QA Released -> Usable (FEFO)";
+      addAudit(`Recorded authorized QA release on ${r.id} for FEFO stock.`);
+      toast(`QA release recorded for ${r.id}.`);
+      renderAll();
+    }
+
+    function stepMilestone(idx) {
+      if (appState.role === "Executive") {
+        toast("Executive view is read-only; switch to Operator view to advance milestones.");
+        return;
+      }
+      const r = appState.records[idx];
+      if (r.stageIdx < M_STAGES.length - 1) {
+        r.stageIdx += 1;
+        addAudit(`Advanced ${r.id} to ${M_STAGES[r.stageIdx]}.`);
+        toast(`${r.id} advanced to ${M_STAGES[r.stageIdx]}.`);
+        renderAll();
+      }
+    }
+
+    function stepException(idx) {
+      if (appState.role === "Executive") {
+        toast("Executive view is read-only; switch to Operator view to update exceptions.");
+        return;
+      }
+      const seq = ["DETECT", "PRIORITIZE", "ASSIGN", "ACT", "VERIFY", "LEARN"];
+      const ex = appState.exceptions[idx];
+      ex.step = seq[(seq.indexOf(ex.step) + 1) % seq.length];
+      if (ex.step === "LEARN") ex.done = true;
+      addAudit(`Updated ${ex.id} to ${ex.step}.`);
+      renderAll();
+    }
+
+    function createFictionalOrder(e) {
+      e.preventDefault();
+      if (appState.role === "Executive") {
+        toast("Switch to Operator view to create fictional records.");
+        return;
+      }
+      const comm = document.getElementById("in-comm").value.trim();
+      const fac = document.getElementById("in-fac").value;
+      const step = document.getElementById("in-step").value;
+      const req = Number(document.getElementById("in-req").value) || 100;
+      const sup = Number(document.getElementById("in-sup").value) || 0;
+      const id = "GZA-DEMO-0" + (appState.records.length + 1);
+      appState.records.push({
+        id,
+        commodity: comm + " (Fictional)",
+        facility: fac,
+        priority: "P1-Trauma/Emergency",
+        stageIdx: 5,
+        handoff: step,
+        un2720: "Registered (Fictional)",
+        customs: "In Review (Fictional)",
+        entry: "Pending Slot (Fictional)",
+        cold: step === "VERIFY" ? "Temp Check Pending" : "2–8°C Logged OK",
+        fefo: "Batch NEW-01 (Exp 2027-09)",
+        req,
+        sup,
+        daily: 35,
+        lead: 12,
+        safety: 140,
+        usable: sup,
+        quarantined: 0,
+        fleet: "82% (Fictional)",
+        fuel: "3.5d (Fictional)"
+      });
+      addAudit(`Created fictional record ${id} at step ${step}.`);
+      toast(`Added fictional record ${id}.`);
+      switchTab("dashboard");
+      renderAll();
+    }
+
+    function exportSummaryReport() {
+      const lines = ["ID,Commodity,Facility,Stage,UN2720,Customs,ColdChain,OrderFillPct,DataLabel"];
+      appState.records.forEach(r => {
+        const pct = r.req > 0 ? ((r.sup / r.req) * 100).toFixed(1) : "0.0";
+        lines.push(`${r.id},"${r.commodity}","${r.facility}","${M_STAGES[r.stageIdx]}","${r.un2720}","${r.customs}","${r.cold}",${pct},FICTIONAL DEMO DATA`);
+      });
+      const blob = new Blob([lines.join("
+")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "WHO_Gaza_Control_Tower_Fictional_Summary.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Exported fictional summary CSV.");
+    }
+
+    function resetDemoData() {
+      appState = makeInitialState();
+      toast("Reset to initial fictional demonstration state.");
+      renderAll();
+    }
+
+    function renderAll() {
+      const cThr = Number(document.getElementById("thr-cover")?.value || 3);
+      const fThr = Number(document.getElementById("thr-fill")?.value || 85);
+      const n = appState.records.length;
+      const pendCl = appState.records.filter(r => !r.customs.startsWith("Cleared")).length;
+      const transitN = appState.records.filter(r => r.stageIdx >= 7 && r.stageIdx < 12).length;
+      const overdueN = appState.records.filter(r => r.stageIdx < 10 && r.priority.startsWith("P1")).length;
+      const lowCov = appState.records.filter(r => (r.usable / Math.max(1, r.daily)) < cThr).length;
+      const totReq = appState.records.reduce((a, b) => a + b.req, 0);
+      const totSup = appState.records.reduce((a, b) => a + b.sup, 0);
+      const fillPct = totReq > 0 ? ((totSup / totReq) * 100).toFixed(1) : "0.0";
+      const otifPct = ((appState.records.filter(r => r.stageIdx >= 10 && r.sup >= r.req * 0.85).length / Math.max(1, n)) * 100).toFixed(1);
+      const coldPct = ((appState.records.filter(r => !r.cold.includes("Excursion")).length / Math.max(1, n)) * 100).toFixed(1);
+      const openEx = appState.exceptions.filter(e => !e.done).length;
+      document.getElementById("nav-exc-badge").textContent = openEx;
+
+      const cards = [
+        ["Pipeline Consignments", n + " (Fictional)", "M01–M13 tracked", ""],
+        ["Clearance Pending", pendCl + " (Fictional)", "UN2720 + authority", "amber"],
+        ["Movements in Transit", transitN + " (Fictional)", "Corridor / entry", "teal"],
+        ["Overdue Milestones", overdueN + " (Fictional)", "Priority review", "red"],
+        ["Stock-Out Exposure", lowCov + " (<" + cThr + "d cover)", "Usable stock only", "red"],
+        ["Order Fill Rate", fillPct + "%*", "Supplied ÷ requested", Number(fillPct) < fThr ? "amber" : "teal"],
+        ["On-Time In-Full", otifPct + "%*", "Fictional sample", "blue"],
+        ["Cold-Chain Compliance", coldPct + "%*", "Excursions held", "teal"],
+        ["Fleet Availability", "81.7%*", "Fuel/parts constrained", "amber"],
+        ["Open Exceptions", openEx + " active", "Owned & tracked", "red"]
+      ];
+      document.getElementById("kpi-cards-grid").innerHTML = cards.map(([l, v, s, c]) => `
+        <div class="metric-card">
+          <div class="metric-val ${c}">${v}</div>
+          <div class="metric-label">${l}</div>
+          <div class="metric-sub">${s}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("heatmap-cards").innerHTML = appState.records.map(r => {
+        const cov = (r.usable / Math.max(1, r.daily)).toFixed(1);
+        const fp = r.req > 0 ? Math.round((r.sup / r.req) * 100) : 0;
+        const isCrit = Number(cov) < 2.0 || fp < 75 || r.cold.includes("Excursion");
+        const isWarn = !isCrit && (Number(cov) < cThr || fp < fThr);
+        const cls = isCrit ? "hm-crit" : (isWarn ? "hm-warn" : "hm-ok");
+        const lbl = isCrit ? "CRITICAL" : (isWarn ? "WARNING" : "OK");
+        return `<div class="hm-cell ${cls}" onclick="inspectHeat('${r.id}', '${lbl}', '${cov}d cover, ${fp}% fill, ${r.cold}')">
+          <div style="font-weight:800; font-size:11.5px;">${r.facility}</div>
+          <div style="font-size:11px; margin-top:2px;">${r.commodity}</div>
+          <div style="font-size:10.5px; font-weight:700; margin-top:4px;">${lbl}: ${cov}d cover • ${fp}% fill</div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("order-fill-list").innerHTML = appState.records.map(r => {
+        const pct = r.req > 0 ? Math.min(100, Math.round((r.sup / r.req) * 100)) : 0;
+        const bCls = pct < 75 ? "amber" : (pct < 90 ? "" : "teal");
+        return `<div class="bar-row">
+          <div class="bar-meta"><strong>${r.facility} (${r.id})</strong><span>${r.sup} / ${r.req} (${pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill ${bCls}" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join("");
+
+      renderPipelineTable();
+      renderColdChainTable();
+      renderExceptionsTable();
+      renderSubTabs(cThr);
+
+      document.getElementById("audit-log-box").innerHTML = appState.audit.map(a => `
+        <div style="padding:5px 8px; background:var(--bg-subtle); border-radius:6px;">${a}</div>
+      `).join("");
+    }
+
+    function inspectHeat(id, lbl, detail) {
+      document.getElementById("heatmap-note").textContent = `${id} [${lbl} — Fictional Demo]: ${detail}.`;
+    }
+
+    function renderPipelineTable() {
+      const pFilt = document.getElementById("filter-priority")?.value || "ALL";
+      const rows = appState.records.filter(r => pFilt === "ALL" || r.priority === pFilt);
+      document.getElementById("pipeline-tbody").innerHTML = rows.map(r => {
+        const pct = r.req > 0 ? ((r.sup / r.req) * 100).toFixed(1) : "0.0";
+        const cPill = r.cold.includes("Hold") || r.cold.includes("Excursion") ? "pill-err" : "pill-ok";
+        return `<tr>
+          <td><strong>${r.id}</strong><br/>${r.commodity}<br/><span class="pill pill-info">${r.priority}</span></td>
+          <td>${r.facility}</td>
+          <td><strong>${M_STAGES[r.stageIdx]}</strong></td>
+          <td>${r.un2720}</td>
+          <td>${r.customs}</td>
+          <td>${r.entry}<br/><span style="font-size:10.5px; color:var(--text-muted);">Step: ${r.handoff}</span></td>
+          <td><span class="pill ${cPill}">${r.cold}</span><br/><span style="font-size:10.5px;">${r.fefo}</span></td>
+          <td><strong>${pct}%</strong> (${r.sup}/${r.req})</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderColdChainTable() {
+      document.getElementById("coldchain-tbody").innerHTML = appState.records.map((r, idx) => {
+        const onHold = r.quarantined > 0 || r.cold.includes("Hold");
+        return `<tr>
+          <td><strong>${r.fefo}</strong><br/><span style="font-size:11px;">${r.commodity}</span></td>
+          <td>${r.cold}</td>
+          <td>Usable: <strong>${r.usable}</strong> | Hold: <strong style="color:#dc2626;">${r.quarantined}</strong></td>
+          <td>${onHold ? `<button class="btn btn-sm btn-teal" onclick="approveQARelease(${idx})">QA Release</button>` : `<span class="pill pill-ok">Usable</span>`}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderExceptionsTable() {
+      document.getElementById("exceptions-tbody").innerHTML = appState.exceptions.map((ex, idx) => `
+        <tr>
+          <td><strong>${ex.id}:</strong> ${ex.desc}</td>
+          <td><span class="pill ${ex.sev === "Critical" ? "pill-err" : "pill-warn"}">${ex.sev}</span></td>
+          <td>${ex.owner}<br/><span style="font-size:10.5px;">Due: ${ex.due}</span></td>
+          <td><span class="pill ${ex.done ? "pill-ok" : "pill-purple"}">${ex.step}</span></td>
+          <td><button class="btn btn-sm" onclick="stepException(${idx})">Advance</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderSubTabs(cThr) {
+      document.getElementById("assess-tbody").innerHTML = appState.records.map(r => {
+        const rop = (r.daily * r.lead) + r.safety;
+        const cov = (r.usable / Math.max(1, r.daily)).toFixed(1);
+        return `<tr>
+          <td><strong>${r.facility}</strong> — ${r.commodity}</td>
+          <td>${r.daily}/d</td>
+          <td>${r.lead}d</td>
+          <td>${r.safety}</td>
+          <td><strong>${rop}</strong></td>
+          <td><strong>${r.usable}</strong> (Hold: ${r.quarantined})</td>
+          <td><span class="pill ${Number(cov) < cThr ? "pill-err" : "pill-ok"}">${cov}d</span></td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("optimize-tbody").innerHTML = appState.records.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong> (${r.commodity})</td>
+          <td>${r.priority}</td>
+          <td>UN2720: ${r.un2720} | Customs: ${r.customs}</td>
+          <td>${r.entry}</td>
+          <td>Fleet: ${r.fleet} | Fuel: ${r.fuel}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("control-tbody").innerHTML = appState.records.map((r, idx) => `
+        <tr>
+          <td><strong>${r.id}</strong> — ${r.commodity}</td>
+          <td>${M_STAGES[r.stageIdx]}</td>
+          <td>${r.handoff}</td>
+          <td>${r.entry} • ${r.cold}</td>
+          <td><button class="btn btn-sm btn-primary" onclick="stepMilestone(${idx})">Next Stage</button></td>
+        </tr>
+      `).join("");
+
+      const kpis = [
+        ["Availability", "Days of Cover", "Usable Stock ÷ Avg Daily Consumption", "Days", "Fictional demo"],
+        ["Availability", "Stock-Out Exposure", "Lines Below Cover Threshold ÷ Total Lines", "%", "Fictional demo"],
+        ["Speed", "Clearance Dwell", "Release Time − Submission Time", "Hours/Days", "Fictional demo"],
+        ["Speed", "Lead Time", "Facility POD Date − Demand/Order Date", "Days", "Fictional demo"],
+        ["Service", "Order Fill Rate", "Supplied Qty ÷ Requested Qty", "%", "Fictional demo"],
+        ["Service", "OTIF", "On-Time In-Full Deliveries ÷ Total Deliveries", "%", "Fictional demo"],
+        ["Quality", "Cold-Chain Compliance", "Compliant Temp Records ÷ Monitored Legs", "%", "Fictional demo"],
+        ["Resilience", "Fleet & Fuel Readiness", "Serviceable Assets / Fuel Days of Cover", "% / Days", "Fictional demo"],
+        ["Efficiency", "Exception Resolution", "Closed Exceptions Within SLA ÷ Total Exceptions", "%", "Fictional demo"]
+      ];
+      document.getElementById("kpi-table-tbody").innerHTML = kpis.map(k => `
+        <tr><td><strong>${k[0]}</strong></td><td>${k[1]}</td><td><code>${k[2]}</code></td><td>${k[3]}</td><td>${k[4]}</td></tr>
+      `).join("");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
